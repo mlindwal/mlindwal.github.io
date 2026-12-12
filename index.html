@@ -17,9 +17,9 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap">
+<link rel="preload" href="fonts/Archivo-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Archivo-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/JetBrainsMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
 <script type="application/ld+json">
 {
@@ -33,7 +33,7 @@
   "address": { "@type": "PostalAddress", "addressLocality": "Stockholm", "addressCountry": "SE" },
   "knowsLanguage": ["sv", "en"],
   "sameAs": [
-    "https://www.linkedin.com/in/marcus-lindwall-ba0678111",
+    "https://www.linkedin.com/in/marcus-lindwall",
     "https://github.com/mlindwal"
   ]
 }
@@ -55,10 +55,10 @@
         <a href="#experience">Experience</a>
         <a href="#skills">Skills</a>
       </nav>
-      <button id="download-pdf" class="btn btn-secondary hdr-btn">
+      <a id="download-pdf" class="btn btn-secondary hdr-btn" href="marcus-lindwall-cv.pdf" download>
         <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
         <span class="hdr-label">Download PDF</span>
-      </button>
+      </a>
       <button id="copy-email" class="btn btn-primary hdr-btn copy-btn">
         <svg class="icon icon-mail" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
         <svg class="icon icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
@@ -75,7 +75,7 @@
     <p class="lede">Building backend systems for large organisations since 2017, most of that time at Volvo Cars in Electrification — first in public charging, and more recently in home energy management.</p>
     <div class="contact">
       <a href="mailto:marcus@lindwall.info"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>marcus@lindwall.info</a>
-      <a href="https://www.linkedin.com/in/marcus-lindwall-ba0678111" target="_blank" rel="noopener"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>linkedin.com/in/marcus-lindwall</a>
+      <a href="https://www.linkedin.com/in/marcus-lindwall" target="_blank" rel="noopener"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>linkedin.com/in/marcus-lindwall</a>
       <a href="https://github.com/mlindwal" target="_blank" rel="noopener"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 5-2 5-5.5a5.6 5.6 0 0 0-1.5-4c.3-1 .3-2 0-3 0 0-1 0-3 1.5-2.6-.5-5.4-.5-8 0C4.5 2 3.5 2 3.5 2c-.3 1-.3 2 0 3A5.6 5.6 0 0 0 2 9c0 3.5 2 5.5 5 5.5-.4.5-.7 1.1-.9 1.8s-.2 1.4-.1 2.1v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>github.com/mlindwal</a>
       <span>Swedish (native) · English (professional)</span>
     </div>
@@ -135,7 +135,7 @@
             </div>
             <ul class="bullets">
               <li><span>Promoted to senior after leading technical planning and backend implementation for Recharge and both public charging launches, and helping hire and onboard the team. Continued to own the services: architecture, implementation and production support.</span></li>
-              <li><span>Led technical planning and backend implementation to onboard Digital Charging Solutions as the replacement provider, then coordinated the November 2023 cutover: with both services running in parallel, a feature-flag switch in the app moved drivers straight onto the new one.<span class="result"><span aria-hidden="true">↳ </span>90,000+ registrations so far</span></span></li>
+              <li><span>Led technical planning and backend implementation to onboard Digital Charging Solutions as the replacement provider, then coordinated the November 2023 cutover: with both services running in parallel, a feature-flag switch in the app moved drivers straight onto the new one.<span class="result"><span aria-hidden="true"><svg class="result-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M5 3v12h14"/><path d="m14 10 5 5-5 5"/></svg></span>90,000+ registrations so far</span></span></li>
               <li><span>Moved the services off an ageing AWS Kubernetes cluster onto a new Azure-hosted one, and from Dropwizard to Spring Boot, the organisation’s standard stack.</span></li>
             </ul>
           </div>
@@ -166,7 +166,7 @@
               <span class="mono-label period">2020 — 2023</span>
             </div>
             <ul class="bullets">
-              <li><span>Led technical planning and backend implementation for the first native public charging experience in the Volvo Cars app, shipped in May 2022 after eighteen months, with Plugsurfing as launch partner on their new Drive partner API — informing the contract as its first consumer.<span class="result"><span aria-hidden="true">↳ </span>~60,000 drivers registered</span></span></li>
+              <li><span>Led technical planning and backend implementation for the first native public charging experience in the Volvo Cars app, shipped in May 2022 after eighteen months, with Plugsurfing as launch partner on their new Drive partner API — informing the contract as its first consumer.<span class="result"><span aria-hidden="true"><svg class="result-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M5 3v12h14"/><path d="m14 10 5 5-5 5"/></svg></span>~60,000 drivers registered</span></span></li>
               <li><span>Built an internal CMS in React and Next.js so app developers and QA engineers could manage test conditions on their own, with a REST API behind it that let QA drive those conditions from their automated suites.</span></li>
             </ul>
           </div>
@@ -177,7 +177,7 @@
             </div>
             <ul class="bullets">
               <li><span>Led technical planning and owned the backend behind a time-limited charging offer bundled with a PHEV purchase — the coordination layer between the mobile app and downstream charging and payment services.</span></li>
-              <li><span>Handled eligibility, consent and the full offer lifecycle through to a secured reimbursement flow, then backed customer care on claims and late registrations so no eligible customer lost their reimbursement.<span class="result"><span aria-hidden="true">↳ </span>~43,000 customers registered</span></span></li>
+              <li><span>Handled eligibility, consent and the full offer lifecycle through to a secured reimbursement flow, then backed customer care on claims and late registrations so no eligible customer lost their reimbursement.<span class="result"><span aria-hidden="true"><svg class="result-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M5 3v12h14"/><path d="m14 10 5 5-5 5"/></svg></span>~43,000 customers registered</span></span></li>
             </ul>
           </div>
           <div class="project">
@@ -215,7 +215,7 @@
       </div>
     </article>
 
-    <article class="job role">
+    <article class="job role no-print">
       <div class="role-meta">
         <p class="dates">Feb 2017 — May 2017</p>
         <p>Softronic<br>Stockholm</p>
@@ -264,10 +264,15 @@
         <p class="mono-label">Frontend</p>
         <p class="skill-list">React&nbsp;· Next.js</p>
       </div>
+      <div class="print-only">
+        <p class="mono-label">Education</p>
+        <p class="skill-list">Java Software Development</p>
+        <p class="skill-note">Teknikhögskolan Liljeholmen, 2015—2017</p>
+      </div>
     </div>
   </section>
 
-  <section id="education" class="wrap">
+  <section id="education" class="wrap no-print">
     <div class="section-head">
       <span class="secnum">04</span>
       <h2 class="mono-label">Education</h2>
@@ -289,7 +294,7 @@
       <p class="closing">Not looking, but always open to an interesting problem.</p>
       <div class="footer-links">
         <a href="mailto:marcus@lindwall.info"><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>marcus@lindwall.info</a>
-        <a href="https://www.linkedin.com/in/marcus-lindwall-ba0678111" target="_blank" rel="noopener"><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>linkedin.com/in/marcus-lindwall</a>
+        <a href="https://www.linkedin.com/in/marcus-lindwall" target="_blank" rel="noopener"><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>linkedin.com/in/marcus-lindwall</a>
         <a href="https://github.com/mlindwal" target="_blank" rel="noopener"><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 5-2 5-5.5a5.6 5.6 0 0 0-1.5-4c.3-1 .3-2 0-3 0 0-1 0-3 1.5-2.6-.5-5.4-.5-8 0C4.5 2 3.5 2 3.5 2c-.3 1-.3 2 0 3A5.6 5.6 0 0 0 2 9c0 3.5 2 5.5 5 5.5-.4.5-.7 1.1-.9 1.8s-.2 1.4-.1 2.1v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>github.com/mlindwal</a>
       </div>
     </div>
@@ -402,7 +407,6 @@
       .finally(() => setTimeout(typeNext, 120));
   }
 
-  document.getElementById('download-pdf').addEventListener('click', () => window.print());
 
   const copyButton = document.getElementById('copy-email');
   const copyLabel = copyButton.querySelector('.hdr-label');
@@ -552,6 +556,73 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(); });
   if (document.fonts) document.fonts.ready.then(layout);
   readTheme();
+})();
+
+// Role timeline: the rail between roles at one company draws down as the reader scrolls past it,
+// and the next role's marker settles in when the rail reaches it. Fully drawn under reduced motion.
+(() => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const rails = [...document.querySelectorAll('.company .position:not(:last-child)')];
+  if (!rails.length) return;
+  document.documentElement.classList.add('rail-live');
+  let frame = 0;
+  function update() {
+    frame = 0;
+    const line = window.innerHeight * 0.62;
+    for (const pos of rails) {
+      const next = pos.nextElementSibling;
+      const top = pos.querySelector('.role-body').getBoundingClientRect().top + 20;
+      const end = next.querySelector('.role-body').getBoundingClientRect().top + 10;
+      const p = Math.max(0, Math.min(1, (line - top) / Math.max(1, end - top)));
+      pos.style.setProperty('--rail', p.toFixed(3));
+      next.classList.toggle('reached', p >= 0.98);
+    }
+  }
+  const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+  window.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('resize', schedule);
+  update();
+})();
+
+// Footer: a still scatter of faint white glyphs from the same field as the hero, kept clear of the text.
+(() => {
+  const footer = document.querySelector('.site-footer');
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d');
+  if (!footer || !ctx) return;
+  canvas.className = 'footer-field';
+  canvas.setAttribute('aria-hidden', 'true');
+  footer.prepend(canvas);
+  const GLYPHS = ['·', ':', '+', '=', '#'], CW = 16, CH = 22, T = 11;
+  function draw() {
+    const w = footer.clientWidth, h = footer.clientHeight, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const fr = footer.getBoundingClientRect(), rects = [];
+    for (const el of footer.querySelectorAll('.closing, .footer-links a')) {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      for (const q of range.getClientRects()) {
+        if (q.width > 1) rects.push({ l: q.left - fr.left - 14, t: q.top - fr.top - 10, r: q.right - fr.left + 14, b: q.bottom - fr.top + 10 });
+      }
+    }
+    ctx.clearRect(0, 0, w, h);
+    ctx.font = '12px ' + getComputedStyle(document.documentElement).getPropertyValue('--font-mono');
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff';
+    const ox = ((w / 2) % CW + CW) % CW;
+    for (let y = CH / 2; y < h; y += CH) for (let x = ox; x < w; x += CW) {
+      if (rects.some(q => x > q.l && x < q.r && y > q.t && y < q.b)) continue;
+      let v = 0.5 + 0.5 * (0.62 * Math.sin(x * 0.0095 + T * 0.28) * Math.cos(y * 0.013 - T * 0.21) + 0.38 * Math.sin((x * 0.6 - y) * 0.0075 + T * 0.17));
+      v = (v - 0.45) / 0.55;
+      if (v < 0.12) continue;
+      ctx.globalAlpha = 0.1 + 0.22 * v;
+      ctx.fillText(GLYPHS[Math.min(GLYPHS.length - 1, Math.floor((v - 0.12) / 0.88 * GLYPHS.length))], x, y);
+    }
+    ctx.globalAlpha = 1;
+  }
+  const footWatch = new ResizeObserver(draw);
+  footWatch.observe(footer);
+  if (document.fonts) document.fonts.ready.then(draw);
 })();
 </script>
 </body>

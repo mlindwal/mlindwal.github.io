@@ -1,5 +1,12 @@
 /* lindwall.info — tokens, base, the two components the page uses, then page styles. */
 
+/* Self-hosted fonts (OFL, licences in fonts/), subset to Latin and common punctuation. */
+@font-face { font-family: "Archivo"; src: url("fonts/Archivo-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Archivo"; src: url("fonts/Archivo-SemiBold.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "Archivo"; src: url("fonts/Archivo-ExtraBold.woff2") format("woff2"); font-weight: 800; font-style: normal; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("fonts/JetBrainsMono-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("fonts/JetBrainsMono-Bold.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+
 :root {
   --color-bg: #f3f2f2;
   --color-surface: #eae9e9;
@@ -53,6 +60,7 @@ a { text-underline-offset: 3px; }
 .btn-primary:hover { background: var(--color-accent-600); }
 .btn-primary:active { background: var(--color-accent-700); }
 .btn-secondary { border-color: var(--color-divider); }
+a.btn:hover { color: var(--color-text); }
 .btn-secondary:hover { background: color-mix(in srgb, var(--color-text) 7%, transparent); }
 .btn-secondary:active { background: color-mix(in srgb, var(--color-text) 14%, transparent); }
 .tag {
@@ -147,6 +155,7 @@ section { padding-bottom: 64px; scroll-margin-top: 80px; }
 .bullets + .tagrow { margin-top: 18px; }
 .result { display: block; margin-top: 6px; font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; color: var(--color-accent-700); }
 .result > span { font-weight: 400; color: var(--color-neutral-600); }
+.result-arrow { display: inline-block; width: 0.95em; height: 0.95em; vertical-align: -0.12em; margin-right: 0.45em; }
 .tagrow { display: flex; flex-wrap: wrap; gap: 6px; }
 .tag.tag-token {
   font-family: var(--font-mono); font-size: 12px; letter-spacing: 0; padding: 4px 9px;
@@ -167,14 +176,26 @@ section { padding-bottom: 64px; scroll-margin-top: 80px; }
   content: ""; position: absolute; left: calc(var(--rail-center) - 1px); top: 20px; bottom: calc(-1 * var(--pos-gap) - 10px); width: 2px;
   background: color-mix(in srgb, var(--color-accent) 40%, transparent); -webkit-print-color-adjust: exact; print-color-adjust: exact;
 }
+/* With motion allowed, the page script draws the rail down as the reader scrolls past it (--rail, 0 to 1),
+   and the next role's marker settles in once the rail reaches it. Without script the rail is simply drawn. */
+.rail-live .position:not(:last-child) > .role-body::after { transform-origin: top; transform: scaleY(var(--rail, 0)); }
+.rail-live .position + .position > .role-body::before {
+  transform: scale(0.5); opacity: 0.3;
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1.3), opacity 0.3s ease;
+}
+.rail-live .position.reached > .role-body::before { transform: none; opacity: 1; }
 
-.skills { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0 32px; }
-.skills > div { border-top: 1px solid var(--color-divider); padding: 14px 0 24px; }
-.skills .mono-label { font-size: 11px; color: var(--color-neutral-700); margin: 0 0 10px; }
+/* Skills as a label/value list, the label column lined up with the role dates above. */
+.skills { display: block; }
+.skills > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 16px; border-top: 1px solid var(--color-divider); padding: 12px 0; }
+.skills > div.print-only { display: none; }
+.skills .mono-label { flex: 0 0 200px; font-size: 11px; color: var(--color-neutral-700); margin: 0 24px 0 0; }
 .skill-list { font-family: var(--font-heading); font-weight: 600; font-size: 17px; line-height: 1.45; margin: 0; }
-.skill-note { font-family: var(--font-mono); font-size: 13px; margin: 8px 0 0; color: var(--color-neutral-700); }
+.skill-note { font-family: var(--font-mono); font-size: 13px; margin: 0; color: var(--color-neutral-700); }
 
-.site-footer { background: var(--color-accent); color: #fff; }
+.site-footer { background: var(--color-accent); color: #fff; position: relative; isolation: isolate; }
+/* A still scatter of faint white glyphs, drawn by the page script from the same field as the hero. */
+.footer-field { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
 .site-footer .wrap { padding-top: 64px; padding-bottom: 56px; }
 .closing {
   font-family: var(--font-heading); font-weight: 800; font-size: clamp(30px, 4.6vw, 52px); line-height: 1.05; letter-spacing: -0.03em;
@@ -191,6 +212,8 @@ section { padding-bottom: 64px; scroll-margin-top: 80px; }
 }
 .skip-link:hover { color: var(--color-bg); }
 .skip-link:focus { top: 12px; }
+
+.print-only { display: none; }
 
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .typing .pending { visibility: hidden; }
@@ -244,6 +267,9 @@ section { padding-bottom: 64px; scroll-margin-top: 80px; }
 
 @media print {
   .no-print { display: none !important; }
+  .print-only, .skills > div.print-only { display: flex; }
+  .rail-live .position:not(:last-child) > .role-body::after { transform: none; }
+  .rail-live .position + .position > .role-body::before { transform: none; opacity: 1; transition: none; }
   .typing .pending { visibility: visible; }
   .cursor { display: none; }
   html, body, .shell { background: #fff; }
@@ -254,14 +280,17 @@ section { padding-bottom: 64px; scroll-margin-top: 80px; }
   section.wrap { padding-left: 0; padding-right: 0; }
   #top { padding: 0 0 16px; }
   #name { font-size: 34px; margin-bottom: 12px; }
-  #experience, #skills, #education { padding-bottom: 20px; }
+  .lede { font-size: 16px; line-height: 1.4; margin-bottom: 14px; }
+  #experience, #skills, #education { padding-bottom: 8px; }
 
   /* Approach is dropped in print, so the numbers left behind would start at 02. */
   #experience, #skills, #education { counter-increment: sec; }
   .secnum { font-size: 0; }
   .secnum::before { font-size: 13px; content: counter(sec, decimal-leading-zero); }
 
-  .job { padding: 12px 0; }
+  .job { padding: 10px 0; }
+  /* The internship is left off the page, so the role before it is the last one shown. */
+  .job:has(+ .job.no-print:last-child) { border-bottom: 0; }
   #education .job { padding-top: 12px; }
   .role { gap: 8px 28px; }
   .role-meta { flex-basis: 160px; }
@@ -278,12 +307,16 @@ section { padding-bottom: 64px; scroll-margin-top: 80px; }
   .project-head h4 { font-size: 15px; }
   .project { break-inside: avoid-page; padding-top: 8px; margin-bottom: 10px; }
   .bullets li { break-inside: avoid-page; font-size: 13px; line-height: 1.45; }
+  .bullets { gap: 5px; }
+  .project-head { margin-bottom: 7px; }
+  .role-body h3 + .bullets { margin-top: 8px; }
+  .team { margin-bottom: 10px; }
   p { orphans: 3; widows: 3; }
 
   /* Skills as a compact label/value list, its label column lined up with the role dates. */
   .skills { display: block; break-inside: avoid-page; }
   #skills .section-head { break-after: avoid-page; }
-  .skills > div { display: flex; align-items: baseline; gap: 0 28px; border-top: 0; padding: 2px 0; break-inside: avoid-page; }
+  .skills > div { display: flex; align-items: baseline; gap: 0 28px; border-top: 0; padding: 1px 0; break-inside: avoid-page; }
   .skills .mono-label { flex: 0 0 160px; margin: 0; }
   .skill-list { font-size: 13px; line-height: 1.4; }
   .skill-note { font-size: 11px; margin: 0 0 0 10px; }
