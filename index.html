@@ -426,6 +426,133 @@
     else failed();
   });
 })();
+
+// Hero terminal field: monospace glyphs whose density drifts slowly like a heat map, thinning out
+// behind the text and turning denser and accent-coloured around the pointer. The canvas covers
+// everything above the experience section and fades out towards it. Static under reduced motion.
+(() => {
+  const shell = document.querySelector('.shell');
+  const header = document.querySelector('.site-header');
+  const stop = document.getElementById('experience');
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d');
+  if (!ctx || !stop) return;
+  canvas.className = 'fx-field';
+  canvas.setAttribute('aria-hidden', 'true');
+  shell.prepend(canvas);
+
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const GLYPHS = ['·', ':', '+', '=', '#'];
+  const CW = 16, CH = 22;   // cell size, px
+  const REACH = 200;        // pointer influence radius, px
+  const AVOID = '#top .eyebrow, #name, .lede, .contact a, .contact span, #approach .section-head, #approach h3, #approach p';
+  const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+  let W = 0, H = 0, cells = [], rects = [], ink = '#000', accent = '#00f', alpha = 0.3;
+  let t = 0, last = 0, raf = 0, onScreen = true;
+  const ptr = { tx: 0, ty: 0, ton: 0, x: 0, y: 0, on: 0, cx: -1, cy: -1 };
+
+  function readTheme() {
+    const css = getComputedStyle(document.documentElement);
+    ink = css.getPropertyValue('--color-text').trim() || ink;
+    accent = css.getPropertyValue('--color-accent').trim() || accent;
+    alpha = parseFloat(css.getPropertyValue('--fx-alpha')) || alpha;
+  }
+  // Glyphs fade to almost nothing behind text: tight boxes around each line of it.
+  function avoid(x, y) {
+    let f = 1;
+    for (const q of rects) {
+      const dx = Math.max(q.l - x, 0, x - q.r), dy = Math.max(q.t - y, 0, y - q.b);
+      const g = clamp((Math.hypot(dx, dy) - 8) / 44, 0, 1);
+      const v = 0.08 + 0.92 * g * g * (3 - 2 * g);
+      if (v < f) f = v;
+    }
+    return f;
+  }
+  function layout() {
+    H = Math.max(0, Math.round(stop.getBoundingClientRect().top - shell.getBoundingClientRect().top));
+    canvas.style.height = H + 'px';
+    W = shell.clientWidth;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const cr = canvas.getBoundingClientRect();
+    rects = [];
+    for (const el of document.querySelectorAll(AVOID)) {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      for (const q of range.getClientRects()) {
+        if (q.width > 1) rects.push({ l: q.left - cr.left, t: q.top - cr.top, r: q.right - cr.left, b: q.bottom - cr.top });
+      }
+    }
+    const ox = ((W / 2) % CW + CW) % CW;
+    cells = [];
+    for (let y = CH / 2; y < H; y += CH) for (let x = ox; x < W; x += CW)
+      cells.push([x, y, avoid(x, y), ((Math.round(x) * 374761393 + Math.round(y) * 668265263) >>> 0) % 997]);
+    kick();
+  }
+  function draw() {
+    const tick = Math.floor(t * 3), groups = new Map();
+    for (const [x, y, av, h] of cells) {
+      let v = 0.5 + 0.5 * (0.62 * Math.sin(x * 0.0095 + t * 0.28) * Math.cos(y * 0.013 - t * 0.21) + 0.38 * Math.sin((x * 0.6 - y) * 0.0075 + t * 0.17));
+      v = clamp((v - 0.4) / 0.6, 0, 1);
+      let b = 0;
+      if (ptr.on > 0.01) { const d = Math.hypot(ptr.x - x, ptr.y - y); if (d < REACH) b = (1 - d / REACH) ** 2 * ptr.on; }
+      v = Math.min(1, v + b * 0.95);
+      if (!still && (h + tick * 389) % 997 < 12) v = Math.min(1, v + 0.3);   // the odd flicker
+      if (v < 0.12) continue;
+      const glyph = GLYPHS[Math.min(GLYPHS.length - 1, Math.floor((v - 0.12) / 0.88 * GLYPHS.length))];
+      const a = Math.min(1, (0.1 + 0.32 * v + 0.6 * b) * (alpha / 0.3) * av);
+      const key = (b > 0.1 ? 'a' : 'i') + Math.round(a * 20);
+      let list = groups.get(key);
+      if (!list) groups.set(key, list = []);
+      list.push(glyph, x, y);
+    }
+    ctx.clearRect(0, 0, W, H);
+    ctx.font = '12px ' + getComputedStyle(document.documentElement).getPropertyValue('--font-mono');
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (const [key, list] of groups) {
+      ctx.fillStyle = key[0] === 'a' ? accent : ink;
+      ctx.globalAlpha = +key.slice(1) / 20;
+      for (let i = 0; i < list.length; i += 3) ctx.fillText(list[i], list[i + 1], list[i + 2]);
+    }
+    ctx.globalAlpha = 1;
+  }
+  function frame(now) {
+    raf = 0;
+    const dt = last ? Math.min((now - last) / 1000, 0.05) : 0;
+    last = now;
+    if (!still) t += dt;
+    const k = 1 - Math.exp(-dt * 8);
+    ptr.x += (ptr.tx - ptr.x) * k; ptr.y += (ptr.ty - ptr.y) * k; ptr.on += (ptr.ton - ptr.on) * k;
+    draw();
+    if (!still && onScreen && !document.hidden) raf = requestAnimationFrame(frame);
+  }
+  function kick() { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } }
+
+  function locate() {
+    if (ptr.cx < 0) return;
+    const r = canvas.getBoundingClientRect(), x = ptr.cx - r.left, y = ptr.cy - r.top;
+    const inside = x >= 0 && y >= 0 && x <= r.width && y <= r.height && ptr.cy > header.getBoundingClientRect().bottom;
+    if (inside && ptr.on < 0.02) { ptr.x = x; ptr.y = y; }
+    ptr.tx = x; ptr.ty = y; ptr.ton = inside ? 1 : 0;
+  }
+  if (!still) {
+    window.addEventListener('pointermove', e => {
+      if (e.pointerType === 'touch') return;
+      ptr.cx = e.clientX; ptr.cy = e.clientY; locate();
+    }, { passive: true });
+    window.addEventListener('scroll', locate, { passive: true });
+    document.documentElement.addEventListener('pointerleave', () => { ptr.ton = 0; ptr.cx = -1; });
+  }
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { readTheme(); kick(); });
+  const sizeWatch = new ResizeObserver(layout);
+  sizeWatch.observe(shell);
+  const viewWatch = new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; if (onScreen) kick(); });
+  viewWatch.observe(canvas);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(); });
+  if (document.fonts) document.fonts.ready.then(layout);
+  readTheme();
+})();
 </script>
 </body>
 </html>
