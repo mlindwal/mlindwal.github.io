@@ -555,7 +555,80 @@
   viewWatch.observe(canvas);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(); });
   if (document.fonts) document.fonts.ready.then(layout);
+  shell.addEventListener('settled', layout);   // the Approach text moves while it settles in
   readTheme();
+})();
+
+// Section openings: each section's rule draws in, its heading types itself and its first content
+// settles, once, as it first scrolls into view. Experience is too long to settle in one go, so there
+// each role heading and project block does it on its own as the reader gets to it.
+(() => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+  const SETTLE = {
+    approach: '.approach > div',
+    experience: '',
+    skills: '.skills > div:not(.print-only) > *',
+    education: '.role > *',
+  };
+  const finish = section => {
+    section.classList.remove('opening', 'play');
+    if (section.id === 'approach') document.querySelector('.shell').dispatchEvent(new Event('settled'));
+  };
+  // Whole blocks, never single bullets. They wait for the section to open, then rise as they come into
+  // view; blocks arriving together follow each other in a quick stagger.
+  const blocks = [...document.querySelectorAll('#experience .role-meta, #experience .role-body > *')];
+  let lead = 0.3;   // the first batch lets the heading start first
+  const rise = new IntersectionObserver(entries => {
+    let i = 0;
+    for (const { isIntersecting, target, boundingClientRect } of entries) {
+      if (!isIntersecting) continue;
+      rise.unobserve(target);
+      if (boundingClientRect.bottom < 0) { target.classList.remove('rise'); continue; }
+      target.style.animationDelay = (lead + Math.min(i++, 5) * 0.06).toFixed(2) + 's';
+      target.addEventListener('animationend', () => { target.classList.remove('rise', 'in'); target.style.animationDelay = ''; }, { once: true });
+      target.classList.add('in');
+    }
+    if (i) lead = 0;
+  }, { rootMargin: '1000000px 0px -12% 0px' });
+  for (const block of blocks) block.classList.add('rise');
+
+  const heads = new Set();
+  const open = head => {
+    if (!heads.delete(head)) return;
+    watch.unobserve(head);
+    const section = head.closest('section');
+    if (section.id === 'experience') blocks.forEach(block => rise.observe(block));
+    if (head.getBoundingClientRect().bottom < 0) { finish(section); return; }
+    section.classList.add('play');
+    setTimeout(finish, 1500, section);
+  };
+  // A section opens once its heading is 30% up the window, so there is room to see it happen.
+  // The root reaches far above the viewport, so a section jumped past still counts as seen.
+  const watch = new IntersectionObserver(entries => {
+    for (const entry of entries) if (entry.isIntersecting) open(entry.target);
+  }, { rootMargin: '1000000px 0px -30% 0px' });
+  // On a very tall window the last sections may never get that high: reaching the footer opens the rest.
+  const last = new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting) { last.disconnect(); [...heads].forEach(open); }
+  });
+  last.observe(document.querySelector('.footer-links'));
+  for (const [id, content] of Object.entries(SETTLE)) {
+    const section = document.getElementById(id);
+    const head = section.querySelector('.section-head');
+    const title = head.querySelector('h2');
+    const type = document.createElement('span');
+    type.className = 'type';
+    type.append(...title.childNodes);
+    title.append(type);
+    const n = type.textContent.length;
+    head.style.setProperty('--n', n);
+    head.style.setProperty('--type', n * 0.03 + 's');
+    if (content) section.querySelectorAll(content).forEach((el, i) => { el.classList.add('settle'); if (id !== 'skills') el.style.setProperty('--i', i); });
+    if (id === 'skills') section.querySelectorAll('.skills > div').forEach((row, i) => row.style.setProperty('--i', i));
+    section.classList.add('opening');
+    heads.add(head);
+    watch.observe(head);
+  }
 })();
 
 // Role timeline: the rail between roles at one company draws down as the reader scrolls past it,

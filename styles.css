@@ -180,7 +180,7 @@ section { padding-bottom: 64px; scroll-margin-top: 80px; }
    and the next role's marker settles in once the rail reaches it. Without script the rail is simply drawn. */
 .rail-live .position:not(:last-child) > .role-body::after { transform-origin: top; transform: scaleY(var(--rail, 0)); }
 .rail-live .position + .position > .role-body::before {
-  transform: scale(0.5); opacity: 0.3;
+  transform: scale(0.5); opacity: 0;
   transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1.3), opacity 0.3s ease;
 }
 .rail-live .position.reached > .role-body::before { transform: none; opacity: 1; }
@@ -264,6 +264,44 @@ section { padding-bottom: 64px; scroll-margin-top: 80px; }
   /* The header wraps to two rows here, so anchors need more clearance. */
   section { scroll-margin-top: 112px; }
 }
+
+/* Section openings. The page script adds .opening to a section that hasn't been seen yet and .play once it
+   scrolls in: the rule draws, the heading types, the first content settles. Both classes are removed when
+   it's over. Screen only, so print never sees a half-open section; without script nothing is hidden. */
+@media screen {
+  .opening .section-head { position: relative; border-top-color: transparent; }
+  .opening .skills > div { position: relative; border-top-color: transparent; }
+  .opening .section-head::before, .opening .skills > div::before {
+    content: ""; position: absolute; left: 0; right: 0; top: -2px; height: 2px;
+    background: var(--color-divider); transform: scaleX(0); transform-origin: left;
+  }
+  .opening .skills > div::before { top: -1px; height: 1px; }
+  .opening .secnum, .opening .type { clip-path: inset(0 100% 0 0); }
+  .opening .section-head h2 { position: relative; }
+  .opening .type { display: inline-block; }
+  .opening .section-head h2::after {
+    content: ""; position: absolute; left: 0; top: 0.02em; width: 0.6em; height: 1.05em; background: var(--color-accent); opacity: 0;
+  }
+  .opening .settle, .rise { opacity: 0; }
+  .rise.in { animation: open-settle 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .opening .position:first-child > .role-body::before, .opening .position:first-child > .role-body::after { opacity: 0; }
+
+  .play .section-head::before { animation: open-rule 0.5s cubic-bezier(0.3, 0, 0.1, 1) both; }
+  .play .secnum { animation: open-type 0.07s steps(2) 0.15s both; }
+  .play .type { animation: open-type var(--type) steps(var(--n)) 0.22s both; }
+  .play .section-head h2::after {
+    animation: open-cursor var(--type) steps(var(--n)) 0.22s both, open-cursor-show calc(var(--type) + 0.3s) linear 0.22s;
+  }
+  .play .settle { animation: open-settle 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) calc(0.3s + var(--i, 0) * 0.07s) both; }
+  .play .position:first-child > .role-body::before, .play .position:first-child > .role-body::after { animation: open-fade 0.4s ease 0.35s both; }
+  .play .skills > div::before { animation: open-rule 0.45s cubic-bezier(0.3, 0, 0.1, 1) calc(0.25s + var(--i, 0) * 0.05s) both; }
+}
+@keyframes open-rule { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes open-type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes open-cursor { from { left: 0; } to { left: 100%; } }
+@keyframes open-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes open-cursor-show { from, to { opacity: 1; } }
+@keyframes open-settle { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 
 @media print {
   .no-print { display: none !important; }
