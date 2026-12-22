@@ -43,10 +43,6 @@
 <a class="skip-link no-print" href="#main">Skip to content</a>
 <div class="shell">
 
-  <div class="progress no-print">
-    <div id="progress" class="progress-bar"></div>
-  </div>
-
   <header class="site-header no-print">
     <div class="hdr wrap">
       <a href="#top" class="hdr-home">Marcus Lindwall</a>
@@ -56,16 +52,17 @@
         <a href="#skills">Skills</a>
       </nav>
       <a id="download-pdf" class="btn btn-secondary hdr-btn" href="marcus-lindwall-cv.pdf" download>
-        <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+        <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="dl-arrow"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/></g><path d="M5 21h14"/></svg>
         <span class="hdr-label">Download PDF</span>
       </a>
       <button id="copy-email" class="btn btn-primary hdr-btn copy-btn">
-        <svg class="icon icon-mail" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-        <svg class="icon icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+        <svg class="icon icon-mail" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4"/><path class="flap" d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+        <svg class="icon icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="tick" pathLength="1" d="M20 6 9 17l-5-5"/></svg>
         <span class="hdr-label">Copy email address</span>
       </button>
       <span id="copy-status" class="sr-only" role="status"></span>
     </div>
+    <div class="progress"><div id="progress" class="progress-bar"></div></div>
   </header>
 
   <main id="main">
@@ -308,6 +305,33 @@
   let active = 'top';
   let frame = 0;
 
+  // One block cursor for the whole menu: it sits after the current section's link and glides to
+  // whichever link is pointed at or focused. Coming out of hiding it appears in place, no glide.
+  const nav = document.querySelector('.hdr-nav');
+  const marker = document.createElement('span');
+  marker.className = 'nav-marker';
+  marker.setAttribute('aria-hidden', 'true');
+  nav.append(marker);
+  let pointed = null;
+  function placeMarker() {
+    const link = pointed || navLinks.get(active);
+    if (link) {
+      const hidden = !marker.classList.contains('on');
+      if (hidden) marker.style.transition = 'none';
+      marker.style.transform = `translateX(${link.offsetLeft + link.offsetWidth + 5}px)`;
+      if (hidden) { marker.getBoundingClientRect(); marker.style.transition = ''; }
+    }
+    marker.classList.toggle('on', Boolean(link));
+  }
+  for (const link of navLinks.values()) {
+    link.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { pointed = link; placeMarker(); } });
+    link.addEventListener('focus', () => { if (link.matches(':focus-visible')) { pointed = link; placeMarker(); } });
+    link.addEventListener('blur', () => { pointed = null; placeMarker(); });
+  }
+  nav.addEventListener('pointerleave', () => { pointed = null; placeMarker(); });
+  window.addEventListener('resize', placeMarker);
+  document.fonts.ready.then(placeMarker);
+
   function measure() {
     frame = 0;
     const top = window.scrollY;
@@ -334,6 +358,7 @@
         else link.removeAttribute('aria-current');
       }
       active = current;
+      placeMarker();
     }
   }
 
@@ -557,6 +582,39 @@
   if (document.fonts) document.fonts.ready.then(layout);
   shell.addEventListener('settled', layout);   // the Approach text moves while it settles in
   readTheme();
+})();
+
+// The name in the bar: only a block cursor while the large name is on screen, typed out once that
+// has scrolled under the bar and deleted again on the way back. Always the full name under reduced motion.
+(() => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+  const home = document.querySelector('.hdr-home');
+  const text = home.textContent;
+  const shown = document.createTextNode(text);
+  const cursor = document.createElement('span');
+  const rest = document.createElement('span');   // keeps the link its full width throughout
+  cursor.className = 'home-cursor';
+  rest.className = 'home-rest';
+  home.setAttribute('aria-label', text);
+  home.replaceChildren(shown, cursor, rest);
+  let n = text.length, goal = n, timer = 0, started = false;
+  const render = () => {
+    shown.data = text.slice(0, n);
+    rest.textContent = text.slice(n);
+    home.classList.toggle('typed', n === text.length);
+  };
+  const step = () => {
+    timer = 0;
+    if (n === goal) return;
+    n += Math.sign(goal - n);
+    render();
+    timer = setTimeout(step, goal > n ? 32 : 16);
+  };
+  new IntersectionObserver(([entry]) => {
+    goal = entry.isIntersecting ? 0 : text.length;
+    if (!started) { started = true; n = goal; render(); }
+    else if (!timer) step();
+  }, { rootMargin: `-${document.querySelector('.site-header').offsetHeight}px 0px 0px 0px` }).observe(document.getElementById('name'));
 })();
 
 // Section openings: each section's rule draws in, its heading types itself and its first content
