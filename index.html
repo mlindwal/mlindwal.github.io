@@ -62,7 +62,6 @@
       </button>
       <span id="copy-status" class="sr-only" role="status"></span>
     </div>
-    <div class="progress"><div id="progress" class="progress-bar"></div></div>
   </header>
 
   <main id="main">
@@ -301,55 +300,26 @@
 (() => {
   const sections = ['approach', 'experience', 'skills'];
   const navLinks = new Map(sections.map(id => [id, document.querySelector(`.hdr-nav a[href="#${id}"]`)]));
-  const progress = document.getElementById('progress');
   let active = 'top';
   let frame = 0;
 
-  // One block cursor for the whole menu: it sits after the current section's link and glides to
-  // whichever link is pointed at or focused. Coming out of hiding it appears in place, no glide.
-  const nav = document.querySelector('.hdr-nav');
-  const marker = document.createElement('span');
-  marker.className = 'nav-marker';
-  marker.setAttribute('aria-hidden', 'true');
-  nav.append(marker);
-  let pointed = null;
-  function placeMarker() {
-    const link = pointed || navLinks.get(active);
-    if (link) {
-      const hidden = !marker.classList.contains('on');
-      if (hidden) marker.style.transition = 'none';
-      marker.style.transform = `translateX(${link.offsetLeft + link.offsetWidth + 5}px)`;
-      if (hidden) { marker.getBoundingClientRect(); marker.style.transition = ''; }
-    }
-    marker.classList.toggle('on', Boolean(link));
-  }
-  for (const link of navLinks.values()) {
-    link.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { pointed = link; placeMarker(); } });
-    link.addEventListener('focus', () => { if (link.matches(':focus-visible')) { pointed = link; placeMarker(); } });
-    link.addEventListener('blur', () => { pointed = null; placeMarker(); });
-  }
-  nav.addEventListener('pointerleave', () => { pointed = null; placeMarker(); });
-  window.addEventListener('resize', placeMarker);
-  document.fonts.ready.then(placeMarker);
-
+  // Each menu link carries its own stretch of the bar's bottom rule, which fills as that section is read.
+  // A section starts when its top passes 140px; the last one runs to the end of the page. On tall windows
+  // the late sections can't scroll that high, so each is guaranteed the final 160px of scroll for itself.
   function measure() {
     frame = 0;
     const top = window.scrollY;
     const max = document.documentElement.scrollHeight - window.innerHeight;
-    const pct = max > 8 ? Math.max(0, Math.min(100, (top / max) * 100)) : 0;
-    progress.style.width = pct.toFixed(1) + '%';
-
+    const starts = sections.map((id, i) => Math.min(
+      document.getElementById(id).getBoundingClientRect().top + top - 140,
+      max - 160 * (sections.length - i)));
     let current = 'top';
-    let last = 'top';
-    for (const id of sections) {
-      const r = document.getElementById(id).getBoundingClientRect();
-      if (r.height === 0) continue;
-      last = id;
-      if (r.top <= 140) current = id;
-    }
-    // A trailing section shorter than the viewport never reaches the 140px
-    // line, so at the end of the scroll range the last one is the current one.
-    if (max > 8 && max - top <= 2) current = last;
+    sections.forEach((id, i) => {
+      const end = i + 1 < sections.length ? starts[i + 1] : max;
+      const read = max > 8 ? Math.max(0, Math.min(1, (top - starts[i]) / Math.max(1, end - starts[i]))) : 0;
+      navLinks.get(id).style.setProperty('--read', read.toFixed(3));
+      if (max > 8 && top >= starts[i]) current = id;
+    });
 
     if (current !== active) {
       for (const [id, link] of navLinks) {
@@ -358,7 +328,6 @@
         else link.removeAttribute('aria-current');
       }
       active = current;
-      placeMarker();
     }
   }
 
